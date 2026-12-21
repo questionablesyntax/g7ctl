@@ -49,7 +49,7 @@
 
 pkgbase=g7ctl
 pkgname=('python-pyg7' 'g7ctl' 'g7ctlc')
-pkgver=0.4.2
+pkgver=0.4.3
 pkgrel=1
 pkgdesc="Configure a GameSir G7 Pro controller on Linux, without Windows or the Nexus app"
 arch=('any')
@@ -65,6 +65,12 @@ checkdepends=('python-pyusb' 'python-pyqt6')
 # Points at the v$pkgver release tag. Re-run `updpkgsums` on every version
 # bump -- the checksum below is specific to one tarball, and a stale one
 # fails validation rather than silently building the wrong source.
+# STALE as of this pkgver bump (0.4.2 -> 0.4.3, 2026-12-21) -- this is
+# still the 0.4.2 tarball's checksum. The v0.4.3 tag doesn't exist on
+# GitHub yet, so there is nothing real to checksum until it's pushed.
+# Run `updpkgsums` right after tagging, before anyone tries makepkg
+# against this pkgver -- until then this will correctly fail
+# verification rather than silently building the wrong source.
 source=("$pkgbase-$pkgver.tar.gz::https://github.com/questionablesyntax/g7ctl/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('4f62dec23a85b5140bf21fe96e7a0940f63041620837325cd15c3f6a8ed0b0c1')
 
