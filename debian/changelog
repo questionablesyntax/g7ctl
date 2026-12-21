@@ -1,8 +1,10 @@
-g7ctl (0.4.2-1) unstable; urgency=medium
+g7ctl (0.4.3-1) unstable; urgency=medium
 
   * Initial Debian packaging. CLI (g7ctl) and GUI (g7ctlc) in one binary
     package, matching the single wheel this project already builds --
     see debian/control for why this deliberately doesn't mirror the Arch
-    PKGBUILD's three-way pyg7/g7ctl/g7ctlc split.
+    PKGBUILD's three-way pyg7/g7ctl/g7ctlc split. Confirmed working via
+    CI on ubuntu:24.04: real build, lint, apt install, and CLI smoke
+    test all pass.
 
- -- J Whittington (onemyndseye, questionablesyntax) <questionablesyntax@yahoo.com>  Mon, 21 Dec 2026 14:55:17 -0600
+ -- J Whittington (onemyndseye, questionablesyntax) <questionablesyntax@yahoo.com>  Mon, 21 Dec 2026 16:33:00 -0600

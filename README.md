@@ -57,6 +57,34 @@ with and provide their stable counterparts: installing `g7ctlc-git` replaces
 `g7ctlc`. It clones the repository itself and versions each build as
 `<latest tag>.rN.g<hash>` so pacman orders successive builds correctly.
 
+### Debian / Ubuntu (Mint 22.x and newer)
+
+Download the latest `.deb` from [Releases](https://github.com/questionablesyntax/g7ctl/releases),
+then:
+
+```bash
+sudo apt install ./g7ctl_*.deb
+```
+
+Use `apt install`, not `dpkg -i` — a bare `dpkg -i` won't fetch missing
+dependencies on its own and can leave the install broken; `apt` resolves
+them from your normal repos in the same step.
+
+Like the Arch package, this ships the udev rule for you — replug the
+controller once afterwards and you can skip
+[Running without root](#running-without-root) entirely. The desktop
+entry and icon are installed too, so `g7ctlc` shows up in your
+application launcher. PyQt6 is a `Recommends`, not a hard dependency:
+scripting/headless use never needs Qt installed just to get the library
+and CLI.
+
+**Needs Ubuntu 24.04 or newer (Debian 12+, Mint 22.x+).** Older bases —
+Mint 21.x included — ship a `setuptools` too old to build this project's
+`pyproject.toml` at all, which blocks building the `.deb` itself, not
+just this project's choice of packaging. Use the "Anything else" method
+below on those; it builds with real PEP 517 isolation and never hits
+this.
+
 ### Anything else
 
 The library needs only [PyUSB](https://github.com/pyusb/pyusb); the desktop app
