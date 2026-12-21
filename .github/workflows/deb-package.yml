@@ -2,11 +2,21 @@ name: deb-package
 
 # Builds the .deb, lints it, and -- the real gate -- installs it via a
 # genuine `apt-get install` on a clean image, not just a successful build.
-# Runs inside pinned ubuntu:22.04/24.04 containers (Mint 21.x/22.x's real
-# bases) rather than the `ubuntu-latest` runner itself: that label moves
-# out from under pinned expectations (see tests.yml's own note on this --
-# it broke Python 3.9 availability once already), and a container image
-# tag doesn't drift the way a runner label does.
+# Runs inside a pinned ubuntu:24.04 container (Mint 22.x's real base)
+# rather than the `ubuntu-latest` runner itself: that label moves out
+# from under pinned expectations (see tests.yml's own note on this -- it
+# broke Python 3.9 availability once already), and a container image tag
+# doesn't drift the way a runner label does.
+#
+# ubuntu:22.04 (Mint 21.x) deliberately isn't targeted here -- its
+# packaged setuptools (59.6.0) predates PEP 621 [project]-table support
+# entirely (needs >=61), confirmed in CI 2026-12-21, and that's a real
+# floor no pyproject.toml syntax change works around under a Debian-style
+# --no-isolation build. Mint 21.x users keep working today via the
+# existing pip/venv install path (README.md), which builds with real
+# isolation and never hits this. Revisit only if that LTS's own packaged
+# setuptools is ever updated upstream -- not something this project
+# controls.
 
 on:
   push:
@@ -20,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["ubuntu:22.04", "ubuntu:24.04"]
+        image: ["ubuntu:24.04"]
     container:
       image: ${{ matrix.image }}
     steps:
@@ -62,7 +72,6 @@ jobs:
           test -f /usr/share/icons/hicolor/512x512/apps/g7ctlc.png
 
       - name: Upload the built .deb
-        if: matrix.image == 'ubuntu:24.04'
         uses: actions/upload-artifact@v4
         with:
           name: g7ctl-deb
