@@ -29,12 +29,17 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      # dpkg-dev provides dpkg-buildpackage itself; everything the package
+      # actually needs to build comes from `apt-get build-dep`, which reads
+      # debian/control's own Build-Depends directly -- not a second,
+      # hand-maintained list here that can drift from it (exactly what
+      # happened on the first CI attempt: pybuild-plugin-pyproject got
+      # added to control but would've needed a matching edit here too).
       - name: Install packaging toolchain
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            devscripts debhelper dh-python python3-all python3-setuptools \
-            lintian fakeroot
+          DEBIAN_FRONTEND=noninteractive apt-get install -y dpkg-dev lintian
+          DEBIAN_FRONTEND=noninteractive apt-get build-dep -y .
 
       - name: Build the .deb
         run: dpkg-buildpackage -us -uc -b

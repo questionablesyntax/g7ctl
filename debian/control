@@ -2,7 +2,8 @@ Source: g7ctl
 Section: games
 Priority: optional
 Maintainer: J Whittington (onemyndseye, questionablesyntax) <CHANGEME@example.invalid>
-Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools,
+ pybuild-plugin-pyproject
 Standards-Version: 4.6.2
 Homepage: https://github.com/questionablesyntax/g7ctl
 Rules-Requires-Root: no
