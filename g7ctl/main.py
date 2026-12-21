@@ -1205,24 +1205,42 @@ def _handle_diag(min_interval: float) -> None:
                   "either.")
             print()
 
+    # A VID-wide scan seeing literally nothing can't tell "genuinely
+    # unplugged/unpowered" apart from "present, but something else has it
+    # claimed before this scan even runs" -- a conflicting third-party
+    # kernel driver (confirmed in the field, 2026-12-21: a user mid-pairing
+    # under a non-xpad driver got exactly this output) is one real cause,
+    # but this project has no way to name which one from here, nor is that
+    # its job -- see ROADMAP.md item 69. So: say plainly what was actually
+    # checked and what it can't distinguish, point at the kernel log below
+    # rather than guessing, and don't bail out before that log is captured.
+    nothing_found_at_all = not reports and native is None and not unsupported_found
     if not reports:
-        if native is None and not unsupported_found:
-            print("No GameSir-VID device found at all. Make sure it's plugged in "
-                  "(or its dongle is, with the controller powered on).")
-        return
+        if nothing_found_at_all:
+            print("No GameSir-VID device found at all. This looks identical whether "
+                  "it's genuinely unplugged/unpowered or still mid-pairing, versus "
+                  "present on the USB bus but invisible to this scan for some other "
+                  "reason -- a conflicting kernel driver grabbing it first is one "
+                  "real-world cause seen already. Make sure it's plugged in (or its "
+                  "dongle is, with the controller powered on and paired), then check "
+                  "the kernel log below for anything that touched it before this ran.")
+            print()
+        else:
+            return
 
-    for info in reports:
-        _diag_print_report(info)
+    if reports:
+        for info in reports:
+            _diag_print_report(info)
 
-    if vdev is not None:
-        try:
-            with VendorSession(vdev, via_dongle=via_dongle) as sess:
-                fw = sess.read_firmware_version()
-                label = fw.controller or f"unrecognised format, raw={fw.raw!r}"
-                print(f"Firmware version: {label}")
-        except Exception as e:
-            print(f"(couldn't open a session to read the firmware version: {e})")
-        print()
+        if vdev is not None:
+            try:
+                with VendorSession(vdev, via_dongle=via_dongle) as sess:
+                    fw = sess.read_firmware_version()
+                    label = fw.controller or f"unrecognised format, raw={fw.raw!r}"
+                    print(f"Firmware version: {label}")
+            except Exception as e:
+                print(f"(couldn't open a session to read the firmware version: {e})")
+            print()
 
     print("---")
     print()

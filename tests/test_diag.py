@@ -135,6 +135,15 @@ class DiagTest(unittest.TestCase):
         report = self._run()
         self.assertIn("No GameSir-VID device found at all", report)
 
+    def test_nothing_found_still_captures_the_kernel_log(self):
+        # Added 2026-12-21, from a real report: the old code returned right
+        # after the generic message, so the one case where dmesg context is
+        # most needed -- nothing visible at all, possibly because something
+        # else grabbed the device first -- never got it. Confirm the dmesg
+        # section now runs here instead of being skipped.
+        report = self._run()
+        self.assertIn("Recent kernel log lines mentioning USB", report)
+
     def test_a_confirmed_unsupported_device_is_named_not_silently_skipped(self):
         # Added 2026-09-01: every other finder now skips a device on
         # variants.UNSUPPORTED_PIDS entirely (pyg7/device.py's
