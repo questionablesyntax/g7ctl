@@ -32,3 +32,17 @@ packaging/.testbuild/
 # capture dump, not a fixture or a build artifact; real findings get
 # written into PROTOCOL.md by hand instead.
 button-bitfield-capture-*.json
+
+# Debian packaging (debian/) build artifacts -- debian/control etc. are
+# real source, everything below is dpkg-buildpackage's own output/scratch.
+/debian/.debhelper/
+/debian/g7ctl/
+/debian/g7ctl.debhelper.log
+/debian/g7ctl.substvars
+/debian/files
+/debian/debhelper-build-stamp
+/debian/*.tmp
+/obj-*-linux-gnu/
+*.deb
+*.buildinfo
+*.changes

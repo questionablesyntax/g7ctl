@@ -1,0 +1,83 @@
+name: deb-package
+
+# Builds the .deb, lints it, and -- the real gate -- installs it via a
+# genuine `apt-get install` on a clean image, not just a successful build.
+# Runs inside a pinned ubuntu:24.04 container (Mint 22.x's real base)
+# rather than the `ubuntu-latest` runner itself: that label moves out
+# from under pinned expectations (see tests.yml's own note on this -- it
+# broke Python 3.9 availability once already), and a container image tag
+# doesn't drift the way a runner label does.
+#
+# ubuntu:22.04 (Mint 21.x) deliberately isn't targeted here -- its
+# packaged setuptools (59.6.0) predates PEP 621 [project]-table support
+# entirely (needs >=61), confirmed in CI 2026-12-21, and that's a real
+# floor no pyproject.toml syntax change works around under a Debian-style
+# --no-isolation build. Mint 21.x users keep working today via the
+# existing pip/venv install path (README.md), which builds with real
+# isolation and never hits this. Revisit only if that LTS's own packaged
+# setuptools is ever updated upstream -- not something this project
+# controls.
+
+on:
+  push:
+    branches: [main, master, deb-packaging]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-install:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04"]
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install git (base images don't ship it)
+        run: apt-get update && apt-get install -y git
+
+      - uses: actions/checkout@v4
+
+      # dpkg-dev provides dpkg-buildpackage itself; everything the package
+      # actually needs to build comes from `apt-get build-dep`, which reads
+      # debian/control's own Build-Depends directly -- not a second,
+      # hand-maintained list here that can drift from it (exactly what
+      # happened on the first CI attempt: pybuild-plugin-pyproject got
+      # added to control but would've needed a matching edit here too).
+      - name: Install packaging toolchain
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y dpkg-dev lintian
+          DEBIAN_FRONTEND=noninteractive apt-get build-dep -y .
+
+      - name: Build the .deb
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Lint (informational -- the real gate is the install below)
+        run: lintian --no-tag-display-limit ../*.deb || true
+
+      - name: Install via apt (the real dependency-resolution test)
+        run: apt-get install -y ../g7ctl_*.deb
+
+      - name: Smoke-test the installed CLI
+        run: |
+          g7ctl --help
+          g7ctl list
+
+      - name: Confirm the udev rule and desktop entry landed
+        run: |
+          test -f /usr/lib/udev/rules.d/61-g7ctl.rules
+          test -f /usr/share/applications/g7ctlc.desktop
+          test -f /usr/share/icons/hicolor/512x512/apps/g7ctlc.png
+
+      # upload-artifact@v4 rejects a path containing ../ outright -- copy
+      # the .deb into the checkout first rather than fight its glob rules.
+      - name: Stage the built .deb for upload
+        run: cp ../g7ctl_*.deb .
+
+      - name: Upload the built .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: g7ctl-deb
+          path: g7ctl_*.deb

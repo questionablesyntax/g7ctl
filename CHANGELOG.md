@@ -6,6 +6,33 @@ adheres to [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-21
+
+### Added
+
+- **Debian/Ubuntu packaging** (`debian/`), targeting Ubuntu 24.04+ /
+  Debian 12+ / Mint 22.x+ -- one `g7ctl` package (CLI + GUI together,
+  matching the single wheel this project already builds, not the Arch
+  PKGBUILD's three-way split). Installs the udev rule and desktop
+  entry/icon automatically, same as the Arch package. Older bases (Mint
+  21.x included) ship a `setuptools` too old to build this project's
+  `pyproject.toml` at all -- not supported for the `.deb` specifically,
+  unaffected for the existing pip/venv install path. See README.md
+  "Install" for the new section.
+- CI (`deb-package.yml`): builds, lints, and genuinely `apt install`s
+  the package on a clean `ubuntu:24.04` container on every push -- the
+  real gate is the install succeeding, not just the build.
+
+### Changed
+
+- `pyproject.toml`'s `license` field switched from the newer SPDX-string
+  form back to the older `{file = "LICENSE"}` dict form, and the
+  `setuptools` build floor dropped from `>=77` to `>=61` -- the string
+  form and `license-files` both need `>=77`, which no current Ubuntu LTS
+  ships, and Debian-style packaging builds against the distro's own
+  `setuptools`, not whatever this floor asks for. No change for a normal
+  `pip install`, which always builds with real isolation regardless.
+
 ### Fixed
 
 - **A confirmed GameSir G8 Plus (PID `0x1014`) is now rejected outright

@@ -1,11 +1,19 @@
 [build-system]
-# >=77 for PEP 639 (SPDX `license` string + `license-files`).
-requires = ["setuptools>=77"]
+# >=61 for PEP 621 [project] table support at all -- confirmed the real
+# floor, 2026-12-21, while building a .deb: Ubuntu 22.04's packaged
+# setuptools (59.6.0) can't parse this table, full stop, and 24.04's
+# (68.1.2) parses it fine but can't handle the newer PEP 639 SPDX-string
+# `license` field this used to declare (needed >=77 for that, previously
+# the floor here). Debian packaging builds against the distro's own
+# setuptools, not whatever this floor asks for, so a floor realistically
+# tied to what's actually installable mattered more here than chasing
+# the newest metadata syntax -- see `license` below.
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "g7ctl"
-version = "0.4.2"
+version = "0.4.3"
 description = "Configure a GameSir G7 Pro controller on Linux, without Windows or the Nexus app"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -13,10 +21,17 @@ requires-python = ">=3.9"
 # GPL-licensed GUI. The pyg7/ package alone is separately available
 # under Apache-2.0 (see pyg7/LICENSE) -- README.md "License" explains
 # why the split runs that way round.
-license = "GPL-3.0-or-later"
-# Both texts ship in the wheel metadata: the project is GPL-3.0-or-later as a
-# whole, while pyg7/ is separately available under Apache-2.0.
-license-files = ["LICENSE", "pyg7/LICENSE"]
+#
+# Older dict form (`{file = ...}`), not the newer SPDX-string form
+# (`license = "GPL-3.0-or-later"`) -- the string form and the
+# `license-files` key both need setuptools>=77 to parse at all, which
+# isn't realistic to assume yet (see [build-system] above). This form
+# has been supported since PEP 621 landed in setuptools 61. It only
+# names the overall GPL text; pyg7/LICENSE (Apache-2.0) still ships in
+# the sdist/wheel as a real file either way, just not called out by this
+# specific metadata field -- README.md "License" is the authoritative
+# human-readable account of the split.
+license = { file = "LICENSE" }
 authors = [{ name = "J Whittington (onemyndseye, questionablesyntax)" }]
 keywords = ["gamesir", "g7-pro", "controller", "gamepad", "usb", "linux"]
 classifiers = [

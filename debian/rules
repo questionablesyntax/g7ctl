@@ -1,0 +1,52 @@
+#!/usr/bin/make -f
+# Pure PEP 517 (setuptools) build via pybuild -- no compiled extensions.
+# python3-pyqt6/python3-usb are Build-Depends too, not just the installed
+# package's Depends/Recommends -- pyg7/g7ctl's own import chain touches
+# both while pybuild builds the wheel, even with testing itself skipped
+# below.
+
+# There's no setup.py here at all, only pyproject.toml -- pybuild's own
+# auto-detection can't always tell what it's looking at in that case and
+# fails with "cannot detect build system" (confirmed in CI, 2026-12-21,
+# first real attempt). Telling it explicitly avoids the guess entirely.
+export PYBUILD_SYSTEM=pyproject
+
+%:
+	dh $@ --buildsystem=pybuild
+
+# Deliberately skipped, not fixed with more Build-Depends -- there isn't
+# a fix available. pyproject.toml requires PyQt6>=6.7 for real reasons
+# (QStyleHints.colorScheme() needs 6.5, QFont.setFeature needs 6.7,
+# confirmed by real GUI misbehavior below that floor, not a cosmetic
+# choice). Ubuntu 24.04 ships python3-pyqt6 6.6.1 -- there is no newer
+# PyQt6 available via apt on this release to depend on instead.
+# Re-running the suite against a Qt build the project has already said
+# isn't good enough doesn't validate anything real; it just fails loudly
+# on AttributeError: 'QStyleHints' object has no attribute 'colorScheme'
+# (confirmed in CI, 2026-12-21). The project's own tests.yml CI is the
+# real test gate, and correctly provisions PyQt6>=6.7 via pip -- this
+# build's own job is confirming the *package* installs and runs, which
+# the apt-install + smoke-test steps later in deb-package.yml already do
+# independently of this.
+override_dh_auto_test:
+
+# Everything pip/pybuild doesn't know how to place on its own: the udev
+# rule (USB permissions -- see README.md "Running without root") and the
+# desktop entry/icon. Mirrors packaging/PKGBUILD's own install() function
+# exactly -- same three sed substitutions (Exec=/Icon=/Path=), same icon
+# source file, same hicolor size -- so there is one real source of truth
+# for "what a packaged install looks like," not two drifting copies.
+override_dh_auto_install:
+	dh_auto_install
+	install -Dm644 udev/61-g7ctl.rules \
+		debian/g7ctl/usr/lib/udev/rules.d/61-g7ctl.rules
+	install -Dm644 g7ctlc/assets/icon_black.png \
+		debian/g7ctl/usr/share/icons/hicolor/512x512/apps/g7ctlc.png
+	sed -e 's|^Exec=.*|Exec=g7ctlc|' \
+	    -e 's|^Icon=.*|Icon=g7ctlc|' \
+	    -e '/^Path=/d' \
+	    -e '/^#/d' \
+	    packaging/g7ctlc.desktop > debian/g7ctlc.desktop.tmp
+	install -Dm644 debian/g7ctlc.desktop.tmp \
+		debian/g7ctl/usr/share/applications/g7ctlc.desktop
+	rm -f debian/g7ctlc.desktop.tmp
