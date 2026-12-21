@@ -71,8 +71,13 @@ jobs:
           test -f /usr/share/applications/g7ctlc.desktop
           test -f /usr/share/icons/hicolor/512x512/apps/g7ctlc.png
 
+      # upload-artifact@v4 rejects a path containing ../ outright -- copy
+      # the .deb into the checkout first rather than fight its glob rules.
+      - name: Stage the built .deb for upload
+        run: cp ../g7ctl_*.deb .
+
       - name: Upload the built .deb
         uses: actions/upload-artifact@v4
         with:
           name: g7ctl-deb
-          path: ../*.deb
+          path: g7ctl_*.deb
