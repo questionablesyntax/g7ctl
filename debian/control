@@ -1,7 +1,7 @@
 Source: g7ctl
 Section: games
 Priority: optional
-Maintainer: J Whittington (onemyndseye, questionablesyntax) <CHANGEME@example.invalid>
+Maintainer: J Whittington (onemyndseye, questionablesyntax) <questionablesyntax@yahoo.com>
 Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools,
  pybuild-plugin-pyproject, python3-usb, python3-pyqt6, python3-pyqt6.qtsvg
 Standards-Version: 4.6.2
