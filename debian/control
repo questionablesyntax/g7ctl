@@ -1,0 +1,21 @@
+Source: g7ctl
+Section: games
+Priority: optional
+Maintainer: J Whittington (onemyndseye, questionablesyntax) <CHANGEME@example.invalid>
+Build-Depends: debhelper-compat (= 13), dh-python, python3-all, python3-setuptools
+Standards-Version: 4.6.2
+Homepage: https://github.com/questionablesyntax/g7ctl
+Rules-Requires-Root: no
+
+Package: g7ctl
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}, python3-usb
+Recommends: python3-pyqt6
+Description: Configure a GameSir G7 Pro controller on Linux
+ Configure a GameSir G7 Pro controller on Linux, without Windows or the
+ Nexus app. Ships both the g7ctl command-line tool and the g7ctlc GUI
+ (G7 Control Center).
+ .
+ python3-pyqt6 is a Recommends, not a hard dependency: scripting or
+ headless use (service, udev hook, CI) never needs Qt installed just to
+ pull in the library and CLI.

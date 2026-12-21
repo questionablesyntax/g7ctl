@@ -1,0 +1,27 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: g7ctl
+Source: https://github.com/questionablesyntax/g7ctl
+
+Comment:
+ The distribution as a whole is GPL-3.0-or-later because it contains the
+ GPL-licensed GUI (g7ctlc). pyg7/, the protocol library, is separately
+ available under Apache-2.0 -- see pyg7/LICENSE in the source. This file
+ reflects that same split, not a new decision -- see README.md "License".
+
+Files: *
+Copyright: 2025-2026 J Whittington (onemyndseye, questionablesyntax)
+License: GPL-3.0-or-later
+
+Files: pyg7/*
+Copyright: 2025-2026 J Whittington (onemyndseye, questionablesyntax)
+License: Apache-2.0
+
+License: GPL-3.0-or-later
+ On Debian systems, the complete text of the GNU General Public License
+ version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache License version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0", if present, or
+ at https://www.apache.org/licenses/LICENSE-2.0 -- the full text also
+ ships in this package's own pyg7/LICENSE.

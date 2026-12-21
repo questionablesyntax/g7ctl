@@ -1,0 +1,64 @@
+name: deb-package
+
+# Builds the .deb, lints it, and -- the real gate -- installs it via a
+# genuine `apt-get install` on a clean image, not just a successful build.
+# Runs inside pinned ubuntu:22.04/24.04 containers (Mint 21.x/22.x's real
+# bases) rather than the `ubuntu-latest` runner itself: that label moves
+# out from under pinned expectations (see tests.yml's own note on this --
+# it broke Python 3.9 availability once already), and a container image
+# tag doesn't drift the way a runner label does.
+
+on:
+  push:
+    branches: [main, master, deb-packaging]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-install:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04"]
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Install git (base images don't ship it)
+        run: apt-get update && apt-get install -y git
+
+      - uses: actions/checkout@v4
+
+      - name: Install packaging toolchain
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            devscripts debhelper dh-python python3-all python3-setuptools \
+            lintian fakeroot
+
+      - name: Build the .deb
+        run: dpkg-buildpackage -us -uc -b
+
+      - name: Lint (informational -- the real gate is the install below)
+        run: lintian --no-tag-display-limit ../*.deb || true
+
+      - name: Install via apt (the real dependency-resolution test)
+        run: apt-get install -y ../g7ctl_*.deb
+
+      - name: Smoke-test the installed CLI
+        run: |
+          g7ctl --help
+          g7ctl list
+
+      - name: Confirm the udev rule and desktop entry landed
+        run: |
+          test -f /usr/lib/udev/rules.d/61-g7ctl.rules
+          test -f /usr/share/applications/g7ctlc.desktop
+          test -f /usr/share/icons/hicolor/512x512/apps/g7ctlc.png
+
+      - name: Upload the built .deb
+        if: matrix.image == 'ubuntu:24.04'
+        uses: actions/upload-artifact@v4
+        with:
+          name: g7ctl-deb
+          path: ../*.deb

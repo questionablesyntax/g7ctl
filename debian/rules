@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+# Pure PEP 517 (setuptools) build via pybuild -- no compiled extensions,
+# no Qt build-dependency (PyQt6 is a runtime Recommends only, packaged
+# files are just copied, nothing links against it here).
+
+%:
+	dh $@ --buildsystem=pybuild
+
+# Everything pip/pybuild doesn't know how to place on its own: the udev
+# rule (USB permissions -- see README.md "Running without root") and the
+# desktop entry/icon. Mirrors packaging/PKGBUILD's own install() function
+# exactly -- same three sed substitutions (Exec=/Icon=/Path=), same icon
+# source file, same hicolor size -- so there is one real source of truth
+# for "what a packaged install looks like," not two drifting copies.
+override_dh_auto_install:
+	dh_auto_install
+	install -Dm644 udev/61-g7ctl.rules \
+		debian/g7ctl/usr/lib/udev/rules.d/61-g7ctl.rules
+	install -Dm644 g7ctlc/assets/icon_black.png \
+		debian/g7ctl/usr/share/icons/hicolor/512x512/apps/g7ctlc.png
+	sed -e 's|^Exec=.*|Exec=g7ctlc|' \
+	    -e 's|^Icon=.*|Icon=g7ctlc|' \
+	    -e '/^Path=/d' \
+	    -e '/^#/d' \
+	    packaging/g7ctlc.desktop > debian/g7ctlc.desktop.tmp
+	install -Dm644 debian/g7ctlc.desktop.tmp \
+		debian/g7ctl/usr/share/applications/g7ctlc.desktop
+	rm -f debian/g7ctlc.desktop.tmp
