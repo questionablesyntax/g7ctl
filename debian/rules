@@ -3,6 +3,12 @@
 # no Qt build-dependency (PyQt6 is a runtime Recommends only, packaged
 # files are just copied, nothing links against it here).
 
+# There's no setup.py here at all, only pyproject.toml -- pybuild's own
+# auto-detection can't always tell what it's looking at in that case and
+# fails with "cannot detect build system" (confirmed in CI, 2026-12-21,
+# first real attempt). Telling it explicitly avoids the guess entirely.
+export PYBUILD_SYSTEM=pyproject
+
 %:
 	dh $@ --buildsystem=pybuild
 
