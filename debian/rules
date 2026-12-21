@@ -1,7 +1,11 @@
 #!/usr/bin/make -f
-# Pure PEP 517 (setuptools) build via pybuild -- no compiled extensions,
-# no Qt build-dependency (PyQt6 is a runtime Recommends only, packaged
-# files are just copied, nothing links against it here).
+# Pure PEP 517 (setuptools) build via pybuild -- no compiled extensions.
+# python3-pyqt6/python3-usb are Build-Depends too, not just the installed
+# package's Depends/Recommends -- dh_auto_test actually runs the real
+# test suite during the build (confirmed in CI, 2026-12-21: it imports
+# both pyusb and g7ctlc's PyQt6 code, and fails on ModuleNotFoundError
+# without them present at build time even though PyQt6 stays a
+# Recommends, not a hard Depends, for the installed package itself).
 
 # There's no setup.py here at all, only pyproject.toml -- pybuild's own
 # auto-detection can't always tell what it's looking at in that case and
@@ -11,6 +15,12 @@ export PYBUILD_SYSTEM=pyproject
 
 %:
 	dh $@ --buildsystem=pybuild
+
+# QT_QPA_PLATFORM=offscreen -- same env var tests.yml's own CI already
+# sets, needed for PyQt6 to run headless (no real display in this build
+# environment either).
+override_dh_auto_test:
+	QT_QPA_PLATFORM=offscreen dh_auto_test
 
 # Everything pip/pybuild doesn't know how to place on its own: the udev
 # rule (USB permissions -- see README.md "Running without root") and the
