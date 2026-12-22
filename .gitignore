@@ -12,6 +12,12 @@ venv/
 .ruff_cache/
 .pytest_cache/
 
+# Nix build artifacts -- `nix build`'s result symlink and direnv's cache,
+# neither of which is source
+/result
+/result-*
+.direnv/
+
 # makepkg build artifacts (packaging/)
 src/
 pkg/

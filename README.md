@@ -85,6 +85,35 @@ just this project's choice of packaging. Use the "Anything else" method
 below on those; it builds with real PEP 517 isolation and never hits
 this.
 
+### NixOS / Nix
+
+```bash
+git clone https://github.com/questionablesyntax/g7ctl
+cd g7ctl
+nix run .#g7ctlc    # GUI; or nix run .#g7ctl for the CLI alone
+```
+
+`nix build .` (or `.#g7ctlc`) produces the full GUI closure — PyQt6, desktop
+entry, hicolor icon, and the udev rule, all included. `nix build .#g7ctl`
+builds the library and CLI alone, with no PyQt6 dependency, for
+scripting/headless use.
+
+The udev rule still needs registering with `services.udev.packages` to take
+effect — `nix build`/`nix run` alone doesn't touch your running system. Add
+this flake's `nixosModules.default` to your NixOS configuration to do that
+and skip [Running without root](#running-without-root) entirely:
+
+```nix
+# flake.nix
+inputs.g7ctl.url = "github:questionablesyntax/g7ctl";
+
+# configuration.nix (or equivalent)
+imports = [ inputs.g7ctl.nixosModules.default ];
+environment.systemPackages = [ inputs.g7ctl.packages.${pkgs.system}.g7ctlc ];
+```
+
+Not on nixpkgs — this flake is the way to get it on Nix/NixOS for now.
+
 ### Anything else
 
 The library needs only [PyUSB](https://github.com/pyusb/pyusb); the desktop app
