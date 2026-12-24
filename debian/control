@@ -10,15 +10,18 @@ Rules-Requires-Root: no
 
 Package: g7ctl
 Architecture: all
-Depends: ${python3:Depends}, ${misc:Depends}, python3-usb
-Recommends: python3-pyqt6, python3-pyqt6.qtsvg
+Depends: ${python3:Depends}, ${misc:Depends}, python3-usb, python3-pyqt6,
+ python3-pyqt6.qtsvg
 Description: Configure a GameSir G7 Pro controller on Linux
  Configure a GameSir G7 Pro controller on Linux, without Windows or the
  Nexus app. Ships both the g7ctl command-line tool and the g7ctlc GUI
  (G7 Control Center).
  .
- python3-pyqt6/python3-pyqt6.qtsvg are Recommends, not hard dependencies:
- scripting or headless use (service, udev hook, CI) never needs Qt
- installed just to pull in the library and CLI. qtsvg specifically is
- needed at runtime too, not just to build -- the GUI's own icon set is
- SVG.
+ python3-pyqt6/python3-pyqt6.qtsvg are hard Depends, not Recommends: this
+ package ships the g7ctlc binary unconditionally, and both are imported
+ unconditionally at startup (icon_loader.py, controller_diagram.py both
+ do `from PyQt6.QtSvg import QSvgRenderer` at module scope) -- a package
+ can't ship a binary and only recommend what that binary needs to import
+ just to start. A build without Qt belongs in a separate g7ctl-only
+ package (see Arch's PKGBUILD split), not in weaker dependency strength
+ on this one.

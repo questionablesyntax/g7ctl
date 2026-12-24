@@ -1,3 +1,15 @@
+g7ctl (0.4.3-2) unstable; urgency=medium
+
+  * Promote python3-pyqt6/python3-pyqt6.qtsvg from Recommends to Depends.
+    This package ships g7ctlc unconditionally and both are imported
+    unconditionally at startup, so a Recommends-only install (apt with
+    Install-Recommends disabled, a bare dpkg -i, some CI/deb testers)
+    installs cleanly and then crashes g7ctlc with
+    ModuleNotFoundError: No module named 'PyQt6' -- reported by a deb
+    tester, 2026-12-24.
+
+ -- J Whittington (onemyndseye, questionablesyntax) <questionablesyntax@yahoo.com>  Thu, 24 Dec 2026 10:20:05 -0600
+
 g7ctl (0.4.3-1) unstable; urgency=medium
 
   * Initial Debian packaging. CLI (g7ctl) and GUI (g7ctlc) in one binary
