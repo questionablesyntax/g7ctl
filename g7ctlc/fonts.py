@@ -110,12 +110,13 @@ def font_for(role: str, load_result: FontLoadResult, *, scale: float = 1.0) -> Q
 
 
 def _try_enable_tabular_figures(font: QFont) -> None:
-    """Confirmed present on this project's floor (A0: `QFont.setFeature`
-    needs Qt 6.7, `pyproject.toml` now requires it, and Atkinson
-    Hyperlegible Next ships `tnum` -- `g7ctlc/assets/fonts/SOURCES.md`).
-    Still guarded, not called unconditionally: a user's system Qt plugin
-    can be older than what this project was built against, and a readout
-    with proportional-but-not-tabular digits is a cosmetic wobble, not a
+    """`QFont.setFeature` needs Qt 6.7 (confirmed in A0); Atkinson
+    Hyperlegible Next ships the `tnum` feature it would enable
+    (`g7ctlc/assets/fonts/SOURCES.md`). `pyproject.toml`'s floor no
+    longer requires 6.7 (decision D6, 2026-12-24 -- apt's own PyQt6 lags
+    this on every current Ubuntu/Mint LTS), which makes this guard do
+    real work, not just defend against a hypothetical: a readout with
+    proportional-but-not-tabular digits is a cosmetic wobble, not a
     reason to crash the app.
     """
     set_feature = getattr(font, "setFeature", None)

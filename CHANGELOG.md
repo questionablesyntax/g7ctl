@@ -6,6 +6,31 @@ adheres to [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-24
+
+### Fixed
+
+- A real apt install of the `.deb` (Mint, both 21.x and 22.x) could
+  install cleanly and then crash `g7ctlc` on launch, two different ways:
+  - `python3-pyqt6`/`python3-pyqt6.qtsvg` were only a `Recommends`, not a
+    hard `Depends`, even though this package ships `g7ctlc`
+    unconditionally -- an install path that skips Recommends (Mint's
+    GDebi/Software Manager, a bare `dpkg -i`) left Qt missing entirely:
+    `ModuleNotFoundError: No module named 'PyQt6'`.
+  - `g7ctlc`'s theme wiring (`g7ctlc/theme_runtime.py`) called
+    `QStyleHints.colorScheme()` unconditionally, which doesn't exist
+    before Qt 6.5 -- Mint 21.x/Ubuntu 22.04's apt-packaged PyQt6 is
+    older than that. Raising `gui`'s floor to `PyQt6>=6.7` for the
+    October redesign (decision D5) papered over this in pip/Nix/Arch
+    installs (all get a new enough PyQt6) without fixing it for apt,
+    where nothing in any currently-shipping Ubuntu/Mint LTS reaches 6.7.
+  Fixed both: `debian/control` now hard-`Depends` on PyQt6/qtsvg, and
+  the floor (`pyproject.toml`) is back to `>=6.4` with the two
+  version-gated calls (`QStyleHints.colorScheme()`,
+  `QFont.setFeature` for tabular figures) `getattr`-guarded to degrade
+  (dark-only theme, non-tabular digits) instead of crashing on an older
+  binding. Reported by a real deb tester on Mint, 2026-12-24.
+
 ## [0.4.3] - 2026-12-21
 
 ### Added

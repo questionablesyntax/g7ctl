@@ -13,7 +13,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "g7ctl"
-version = "0.4.3"
+version = "0.4.4"
 description = "Configure a GameSir G7 Pro controller on Linux, without Windows or the Nexus app"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -52,11 +52,17 @@ classifiers = [
 dependencies = ["pyusb>=1.2"]
 
 [project.optional-dependencies]
-# Raised from >=6.4 for the redesign (decision D5, 2026-10-21):
-# QStyleHints.colorScheme() needs 6.5, QFont.setFeature (tabular figures)
-# needs 6.7. Confirmed against the installed binding in A0 before this
-# floor was raised, not assumed.
-gui = ["PyQt6>=6.7"]
+# Lowered back to >=6.4 (decision D6, 2026-12-24): raising this to >=6.7
+# for the redesign (D5, 2026-10-21) made the GUI uninstallable via apt on
+# every current Ubuntu/Mint LTS -- Jammy/Mint 21 ships ~6.4, Noble/Mint 22
+# ships 6.6.1, nothing in an LTS Mint tracks has reached 6.7 yet. The two
+# APIs that actually needed 6.5/6.7 (QStyleHints.colorScheme(),
+# QFont.setFeature for tabular figures) are both getattr-guarded now
+# (g7ctlc/theme_runtime.py, g7ctlc/fonts.py) and degrade -- dark-only
+# theme, non-tabular digits -- instead of raising AttributeError on an
+# older binding. >=6.4 is the oldest apt-shipped version with a real deb
+# tester confirming it on Mint 21.
+gui = ["PyQt6>=6.4"]
 dev = ["ruff>=0.4"]
 
 [project.scripts]

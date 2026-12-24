@@ -4,8 +4,13 @@ purpose) to Qt's own system-theme signal, so widgets have exactly one
 place to connect to for "the theme changed, re-fetch your `Palette` and
 icons."
 
-Confirmed present on this project's floor in A0: `QStyleHints.colorScheme`
-needs Qt 6.5, `pyproject.toml` now requires PyQt6>=6.7.
+`QStyleHints.colorScheme`/`colorSchemeChanged` need Qt 6.5 (confirmed in
+A0). Guarded below, not required by `pyproject.toml` -- apt's own PyQt6
+lags real Qt releases (Ubuntu 24.04/Mint 22 ships 6.6.1, Ubuntu
+22.04/Mint 21 ships ~6.4), and a deb-installed GUI that can only ever
+start in dark mode is a cosmetic wobble, not a reason to crash on
+launch (`ModuleNotFoundError`/`AttributeError` both reported by real
+apt installs, 2026-12-24; see `debian/changelog`).
 
 Also registers the vendored fonts (A1's fonts.py), found genuinely
 unwired while building A5's EmptyState: qss.py's QWidget rule has
@@ -20,7 +25,7 @@ chain is real, readable type), just not what A1 actually specified.
 from __future__ import annotations
 
 from PyQt6.QtCore import QObject, Qt, pyqtSignal
-from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtGui import QGuiApplication, QStyleHints
 
 from g7ctlc.fonts import load_fonts
 from g7ctlc.icon_loader import LucideIconLoader
@@ -33,6 +38,19 @@ def _variant_from_qt(scheme: Qt.ColorScheme) -> ThemeVariant:
     # Qt.ColorScheme.Dark and Qt.ColorScheme.Unknown both fall back to the
     # dark theme -- matches today's app, which has only ever shipped dark.
     return ThemeVariant.DARK
+
+
+def _detect_initial_variant(style_hints: QStyleHints) -> ThemeVariant:
+    """`colorScheme()` doesn't exist before Qt 6.5 -- `getattr`-guarded,
+    same pattern as `fonts.py`'s `_try_enable_tabular_figures`, so a
+    system still on an older Qt (apt's own PyQt6, see module docstring)
+    starts in the existing dark-only default instead of raising
+    `AttributeError` on launch.
+    """
+    get_scheme = getattr(style_hints, "colorScheme", None)
+    if get_scheme is None:
+        return ThemeVariant.DARK
+    return _variant_from_qt(get_scheme())
 
 
 class ThemeController(QObject):
@@ -48,11 +66,16 @@ class ThemeController(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         style_hints = QGuiApplication.styleHints()
-        initial = _variant_from_qt(style_hints.colorScheme())
+        initial = _detect_initial_variant(style_hints)
         self.provider = PaletteProvider(initial)
         self.icons = LucideIconLoader()
         self.fonts = load_fonts()
-        style_hints.colorSchemeChanged.connect(self._on_system_scheme_changed)
+        # colorSchemeChanged is as version-gated as colorScheme() itself
+        # (both Qt 6.5) -- on an older binding there's simply no live
+        # system-theme signal to connect to, not a reason to crash.
+        scheme_changed = getattr(style_hints, "colorSchemeChanged", None)
+        if scheme_changed is not None:
+            scheme_changed.connect(self._on_system_scheme_changed)
 
     def _on_system_scheme_changed(self, scheme: Qt.ColorScheme) -> None:
         self.set_variant(_variant_from_qt(scheme))

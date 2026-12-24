@@ -1,3 +1,16 @@
+g7ctl (0.4.4-1) unstable; urgency=medium
+
+  * New upstream release 0.4.4. The Depends fix in 0.4.3-2 only closed
+    half of the real apt-install crash: python3-pyqt6 6.4.x (Mint
+    21.x/jammy) and 6.6.1 (Mint 22.x/noble) both satisfy the new Depends
+    but are still older than the gui extra's PyQt6>=6.7 floor, so
+    g7ctlc still crashed on launch with AttributeError: 'QStyleHints'
+    object has no attribute 'colorScheme' -- same deb tester, same day,
+    2026-12-24. Upstream now guards that call (and QFont.setFeature) and
+    lowers the floor to >=6.4 to match; see CHANGELOG.md.
+
+ -- J Whittington (onemyndseye, questionablesyntax) <questionablesyntax@yahoo.com>  Thu, 24 Dec 2026 10:40:45 -0600
+
 g7ctl (0.4.3-2) unstable; urgency=medium
 
   * Promote python3-pyqt6/python3-pyqt6.qtsvg from Recommends to Depends.

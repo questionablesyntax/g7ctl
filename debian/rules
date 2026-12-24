@@ -2,8 +2,7 @@
 # Pure PEP 517 (setuptools) build via pybuild -- no compiled extensions.
 # python3-pyqt6/python3-usb are Build-Depends too, not just the installed
 # package's Depends/Recommends -- pyg7/g7ctl's own import chain touches
-# both while pybuild builds the wheel, even with testing itself skipped
-# below.
+# both while pybuild builds the wheel.
 
 # There's no setup.py here at all, only pyproject.toml -- pybuild's own
 # auto-detection can't always tell what it's looking at in that case and
@@ -14,18 +13,13 @@ export PYBUILD_SYSTEM=pyproject
 %:
 	dh $@ --buildsystem=pybuild
 
-# Deliberately skipped, not fixed with more Build-Depends -- there isn't
-# a fix available. pyproject.toml requires PyQt6>=6.7 for real reasons
-# (QStyleHints.colorScheme() needs 6.5, QFont.setFeature needs 6.7,
-# confirmed by real GUI misbehavior below that floor, not a cosmetic
-# choice). Ubuntu 24.04 ships python3-pyqt6 6.6.1 -- there is no newer
-# PyQt6 available via apt on this release to depend on instead.
-# Re-running the suite against a Qt build the project has already said
-# isn't good enough doesn't validate anything real; it just fails loudly
-# on AttributeError: 'QStyleHints' object has no attribute 'colorScheme'
-# (confirmed in CI, 2026-12-21). The project's own tests.yml CI is the
-# real test gate, and correctly provisions PyQt6>=6.7 via pip -- this
-# build's own job is confirming the *package* installs and runs, which
+# Skipped here, not because of a PyQt6 floor mismatch anymore (that's
+# fixed -- see pyproject.toml decision D6, 2026-12-24) but because this
+# isn't the real test gate to begin with: there's no pytest/setup.py
+# test command for pybuild to auto-detect (no Build-Depends on
+# python3-pytest, no setup.py), and the project's own tests.yml CI
+# already runs the full suite against pip-installed PyQt6 on every push.
+# This build's job is confirming the *package* installs and runs, which
 # the apt-install + smoke-test steps later in deb-package.yml already do
 # independently of this.
 override_dh_auto_test:

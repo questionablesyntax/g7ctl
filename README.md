@@ -57,7 +57,7 @@ with and provide their stable counterparts: installing `g7ctlc-git` replaces
 `g7ctlc`. It clones the repository itself and versions each build as
 `<latest tag>.rN.g<hash>` so pacman orders successive builds correctly.
 
-### Debian / Ubuntu (Mint 22.x and newer)
+### Debian / Ubuntu
 
 Download the latest `.deb` from [Releases](https://github.com/questionablesyntax/g7ctl/releases),
 then:
@@ -74,16 +74,20 @@ Like the Arch package, this ships the udev rule for you — replug the
 controller once afterwards and you can skip
 [Running without root](#running-without-root) entirely. The desktop
 entry and icon are installed too, so `g7ctlc` shows up in your
-application launcher. PyQt6 is a `Recommends`, not a hard dependency:
-scripting/headless use never needs Qt installed just to get the library
-and CLI.
+application launcher. PyQt6 is a hard `Depends`: this package ships
+`g7ctlc` unconditionally, so apt always pulls Qt in with it — there's no
+CLI-only variant of the `.deb` (headless/scripting use without Qt needs
+the "Anything else" pip install below instead).
 
-**Needs Ubuntu 24.04 or newer (Debian 12+, Mint 22.x+).** Older bases —
-Mint 21.x included — ship a `setuptools` too old to build this project's
-`pyproject.toml` at all, which blocks building the `.deb` itself, not
-just this project's choice of packaging. Use the "Anything else" method
-below on those; it builds with real PEP 517 isolation and never hits
-this.
+**Building the `.deb` itself needs Ubuntu 24.04 or newer (Debian 12+,
+Mint 22.x+)** — older bases, Mint 21.x included, ship a `setuptools` too
+old to build this project's `pyproject.toml` at all. That only affects
+building from source; the prebuilt `.deb` from Releases installs and
+runs fine as far back as whatever PyQt6 apt has — Mint 21.x's older
+PyQt6 (~6.4) just means the GUI always starts in dark mode and its
+number readouts aren't tabular, not that it fails to launch. Use the
+"Anything else" method below if you want to build it yourself on one of
+these.
 
 ### NixOS / Nix
 
